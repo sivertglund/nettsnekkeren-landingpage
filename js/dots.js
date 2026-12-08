@@ -16,7 +16,7 @@
      rocket    rakett som skytes opp når du scroller forbi (data-hold="late")
      galaxy    stor spiralgalakse av stjernestøv i bakgrunnen av seksjonen (står fast, også på mobil)
    data-landscape  landskapet (skog, fjell, hytte, skyer) i første seksjon
-   data-showcase   nettsidene vi har laget; de løses opp i stjernestøv
+   data-showcase   nettsidene vi har laget, på skrå på et bord; de løses opp i stjernestøv
    data-fixed      figuren står fast på skjermen (desktop) mens teksten scroller
 
    Mykhet: fremdriften mellom scenene glattes i tid, prikker i bevegelse følger
@@ -524,115 +524,169 @@
     }
   }
 
-  /* ---------- nettsidene vi har laget ----------
-     Seksjonen scroller fritt, uten å låses. Vinduene reiser seg rolig fra skrått når de kommer inn
-     nedenfra, og hvert vindu smuldrer opp i stjernestøv i det det når toppen av skjermen. Støvet blir
-     hengende på himmelen, og ute i rommet virvles det sammen til kloden. */
+  /* ---------- nettsidene vi har laget: de står side om side på skrå, som i en hylle ----------
+     Seksjonen scroller fritt, uten å låses. Sidene smuldrer opp i stjernestøv én etter én fra venstre mens hylla
+     står midt på skjermen. Støvet får fargene fra skjermbildet, blir hengende på himmelen og virvles sammen til kloden. */
   const show = document.querySelector("[data-showcase]");
   const works = show ? Array.from(show.querySelectorAll("[data-site]")) : [];
   const grid = show && show.querySelector(".work__list");
   const NCARD = works.length;
   const art = works.map(() => ({ ready: false }));
-  const place = works.map(() => ({ x: 0, y: 0 }));             // vinduets plass på siden (x på skjermen, y i dokumentet)
-  const cardE = new Float32Array(NCARD).fill(-1);               // hvor langt hvert vindu har smuldret opp, glattet i tid
-  const workCache = works.map(() => ({ t: "", o: "", p: "" }));
-  let showTop = 0, showH = 0, gridTop = 0, gridH = 0, siteW = 0, siteH = 0, barH = 0;
-  // Vinduene smuldrer opp mens rutenettet står midt på skjermen, ett etter ett i rekkefølge (som før),
-  // og er blitt støv før rutenettet har scrollet halvveis ut av skjermen.
-  const D_START = 0.5, D_STEP = 0.07, D_LEN = 0.3;              // rutenettets midte på skjermen (andel av høyden)
-  const dissolveRaw = (i) => REDUCE ? 0 : clamp01((vh * (D_START - i * D_STEP) - (gridTop + gridH / 2 - SY)) / (vh * D_LEN));
+  // hver side: hjørnene på skjermen (x) og i dokumentet (y), midten, størrelsen uten vipping og nettleserlinjen
+  const place = works.map(() => ({ q: [0, 0, 0, 0, 0, 0, 0, 0], cx: 0, cy: 0, w: 0, h: 0, bar: 0 }));
+  const cardE = new Float32Array(NCARD).fill(-1);               // hvor langt hver side har smuldret opp, glattet i tid
+  const rank = new Int32Array(NCARD);                           // rekkefølgen sidene smuldrer i (bakerst først)
+  const workCache = works.map(() => ({ t: "", o: "", p: "", k: "" }));
+  const floatOf = (i) => works[i].querySelector(".tile__float");   // finnes bare der sidene svever inn
+  let showTop = 0, showH = 0, gridTop = 0, gridH = 0, measured = false, runway = false;
+  // Sidene smuldrer opp mens bordet står midt på skjermen, én etter én, og er blitt støv før bordet har scrollet
+  // halvveis ut av skjermen. På mobil ligger sidene etter hverandre nedover, og hver smuldrer når den passerer midten.
+  const D_START = 0.5, D_STEP = 0.035, D_LEN = 0.3;
+  const anchorOf = (i) => runway ? place[i].cy : gridTop + gridH / 2;   // runway: hver side smuldrer når den passerer midten
+  const startOf = (i) => vh * (runway ? 0.2 : D_START - rank[i] * D_STEP);   // der ankeret står på skjermen når siden løsner
+  const dissolveRaw = (i) => REDUCE ? 0 : clamp01((startOf(i) - (anchorOf(i) - SY)) / (vh * D_LEN));
 
   function layoutShowcase() {
     if (!show || !NCARD) return;
-    works.forEach((w) => { w.style.transform = "none"; });     // mål uten vippingen
+    grid.classList.add("is-measuring");                        // mål sidene i ro: uten løft, sveving og vipping
+    works.forEach((w, i) => { const f = floatOf(i); if (f) f.style.transform = "none"; });
     const r = show.getBoundingClientRect(), gr = grid.getBoundingClientRect();
     showTop = r.top + SY; showH = r.height; gridTop = gr.top + SY; gridH = gr.height;
-    works.forEach((w, i) => { const b = w.querySelector(".site").getBoundingClientRect(); place[i].x = b.left; place[i].y = b.top + SY; siteW = b.width; siteH = b.height; });
-    works.forEach((w, i) => { w.style.transform = workCache[i].t; });
-    const bar = works[0].querySelector(".site__bar");
-    barH = bar ? bar.offsetHeight : 0;
+    runway = grid.dataset.dissolve === "each";
+    measured = true;
+    works.forEach((w, i) => {
+      const card = w.querySelector(".tile__card") || w, bar = w.querySelector(".tile__bar"), P = place[i];
+      const pts = card.querySelectorAll(".tile__pt");
+      if (pts.length === 4) pts.forEach((pt, k) => { const b = pt.getBoundingClientRect(); P.q[k * 2] = b.left; P.q[k * 2 + 1] = b.top + SY; });
+      else { const b = card.getBoundingClientRect(); P.q = [b.left, b.top + SY, b.right, b.top + SY, b.right, b.bottom + SY, b.left, b.bottom + SY]; }
+      P.cx = (P.q[0] + P.q[2] + P.q[4] + P.q[6]) / 4; P.cy = (P.q[1] + P.q[3] + P.q[5] + P.q[7]) / 4;
+      P.w = card.offsetWidth; P.h = card.offsetHeight; P.bar = bar ? bar.offsetHeight : 0;
+      if (!P.w || !P.h) measured = false;
+    });
+    const byX = grid.dataset.order === "x";                     // hylla: fra venstre mot høyre
+    Array.from({ length: NCARD }, (_, i) => i).sort((a, b) => byX ? place[a].cx - place[b].cx : place[a].cy - place[b].cy || place[a].cx - place[b].cx).forEach((i, k) => { rank[i] = k; });
+    works.forEach((w, i) => { const f = floatOf(i); if (f) f.style.transform = workCache[i].t; });
+    grid.classList.remove("is-measuring");
     buildArt();
   }
-  // Skjermbildene dekodes utenfor hovedtråden før stjernestøvet leser fargene fra dem.
+  // Støvet tegnes fra skjermbildene, så de må være lastet først. De hentes når resten av siden er lastet
+  // (eller tidligere, av nettleseren selv, hvis du scroller ned dit), så de ikke sinker toppen av siden.
   const imgOf = (i) => works[i].querySelector("img");
+  let artWake = false;
   function buildArt() {
-    if (!siteW) return;
-    works.forEach((card, i) => {
+    if (!artWake) {
+      artWake = true;
+      const wake = () => setTimeout(() => works.forEach((w, i) => { const img = imgOf(i); if (img) img.loading = "eager"; }), 1200);
+      if (document.readyState === "complete") wake(); else window.addEventListener("load", wake, { once: true });
+    }
+    works.forEach((w, i) => {
       const img = imgOf(i);
       if (!img || art[i].ready || img.dataset.wait) return;
       img.dataset.wait = "1";
-      const done = () => {
-        art[i].ready = img.naturalWidth > 0;
-        buildArt();
-        const s = scenes.find((x) => x.kind === "showcase");
-        if (s && art.every((x) => x.ready)) requeue(s);
-      };
+      const done = () => setTimeout(() => {                    // én liten miniatyr per bilde, i hver sin oppgave
+        art[i].cv = thumb(img);
+        art[i].ready = true;
+        if (art.every((x) => x.ready)) { const s = scenes.find((x) => x.kind === "showcase"); if (s) requeue(s); }
+      }, 30 * i);
       const decode = () => (img.decode ? img.decode().then(done, done) : done());
       if (img.complete && img.naturalWidth) decode();
       else { img.addEventListener("load", decode, { once: true }); img.addEventListener("error", done, { once: true }); }
     });
   }
+  const TW = 96, TH = 60;                                       // miniatyren: den øverste delen av siden (16:10), som vises i rammen
+  function thumb(img) {
+    if (!img || !img.naturalWidth) return null;
+    const [cv, g] = makeCanvas(TW, TH), iw = img.naturalWidth;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+    g.drawImage(img, 0, 0, iw, Math.min(img.naturalHeight, iw * (TH / TW)), 0, 0, TW, TH);
+    return cv;
+  }
+  function cardArt(g, n, cols, rows) {                          // nettleserlinjen og den synlige delen av skjermbildet
+    const P = place[n], barRows = (P.bar / P.h) * rows;
+    g.fillStyle = "#16171b"; g.fillRect(0, 0, cols, rows);
+    if (art[n].cv) g.drawImage(art[n].cv, 0, 0, TW, TH, 0, barRows, cols, rows - barRows);
+  }
+  function quadMap(Q) {                                         // fra (u, v) på siden til punktet på skjermen, med perspektiv
+    const [x0, y0, x1, y1, x2, y2, x3, y3] = Q;
+    const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+    let a, b, c = x0, d, e, f = y0, g = 0, h = 0;
+    const det = dx1 * dy2 - dx2 * dy1;
+    if (Math.abs(dx3) < 1e-6 && Math.abs(dy3) < 1e-6 || Math.abs(det) < 1e-9) { a = x1 - x0; b = x3 - x0; d = y1 - y0; e = y3 - y0; }
+    else {
+      g = (dx3 * dy2 - dx2 * dy3) / det; h = (dx1 * dy3 - dx3 * dy1) / det;
+      a = x1 - x0 + g * x1; b = x3 - x0 + h * x3; d = y1 - y0 + g * y1; e = y3 - y0 + h * y3;
+    }
+    return (u, v, out) => { const z = g * u + h * v + 1; out[0] = (a * u + b * v + c) / z; out[1] = (d * u + e * v + f) / z; };
+  }
   function updateShowcaseDom(dt) {
     if (!show || !NCARD) return;
     if (SY + vh * 1.2 < showTop || SY - vh * 0.2 > showTop + showH) { cardE.fill(-1); return; }
     const kE = 1 - Math.exp(-dt * 6);
+    let fadeSum = 0;
     works.forEach((w, i) => {
-      const top = place[i].y - SY, raw = dissolveRaw(i);
+      const raw = dissolveRaw(i);
       cardE[i] = cardE[i] < 0 ? raw : cardE[i] + (raw - cardE[i]) * kE;
       if (Math.abs(raw - cardE[i]) < 1e-4) cardE[i] = raw;
-      // vinduene reiser seg fra skrått mens de kommer inn nedenfra, og tones ut når de blir støv
-      const k = REDUCE ? 0 : smooth(clamp01((top - vh * 0.5) / (vh * 0.5))), e = cardE[i];
+      // sidene svever litt over bordet mens de kommer inn nedenfra, og legger seg når de er oppe på skjermen
+      const top = Math.min(place[i].q[1], place[i].q[3]) - SY;
+      const k = REDUCE || !floatOf(i) ? 0 : smooth(clamp01((top - vh * (runway ? 0.5 : 0.74)) / (vh * 0.42))), e = cardE[i], fz = runway ? 0.14 : 0.42;
       const o = 1 - smooth(clamp01((e - 0.03) / 0.22)), C = workCache[i];
-      const t = k > 0.0005 ? `translate3d(0,${(k * 60).toFixed(1)}px,0) rotateX(${(k * 30).toFixed(2)}deg) scale(${(1 - k * 0.06).toFixed(4)})` : "none";
-      const os = o.toFixed(3), pe = e > 0.05 ? "none" : "";
-      if (C.t !== t) { C.t = t; w.style.transform = t; }
-      if (C.o !== os) { C.o = os; w.style.opacity = os; w.style.visibility = o < 0.004 ? "hidden" : ""; }
+      fadeSum += o;
+      const t = k > 0.0005 ? `translate3d(0,${(-k * place[i].w * 0.06).toFixed(1)}px,${(k * place[i].w * fz).toFixed(1)}px)` : "none";
+      const os = o.toFixed(3), ks = k.toFixed(3), pe = e > 0.05 ? "none" : "";
+      if (C.t !== t) { C.t = t; const f = floatOf(i); if (f) f.style.transform = t; }
+      if (C.k !== ks) { C.k = ks; w.style.setProperty("--enter", ks); }
+      if (C.o !== os) { C.o = os; w.style.setProperty("--fade", os); w.style.visibility = o < 0.004 ? "hidden" : ""; }   // på flatene, så 3D-rommet ikke flates ut
       if (C.p !== pe) { C.p = pe; w.style.pointerEvents = pe; }
     });
+    const pk = (fadeSum / NCARD).toFixed(3);                   // hinten under bordet tones ut med sidene
+    if (deskO !== pk) { deskO = pk; grid.style.setProperty("--desk", pk); }
   }
+  let deskO = "";
   function buildShowcase(s) {
-    const per = Math.floor(NS / NCARD), W = siteW, H = siteH;
-    const cols = Math.max(4, Math.floor(Math.sqrt((per * W) / H))), rows = Math.max(3, Math.floor(per / cols)), sx = W / cols, sy = H / rows;
-    const [small, sg] = makeCanvas(cols, rows), rnd = seeded(17);
-    const S = { dot: Math.min(sx, sy) * 0.55, cards: [] };
-    sg.imageSmoothingEnabled = true; sg.imageSmoothingQuality = "high";
-    const barRows = (barH / H) * rows;
-    art.forEach((A, n) => {
-      const img = imgOf(n), iw = img.naturalWidth, ih = img.naturalHeight, sc = Math.max(W / iw, (H - barH) / ih);
-      sg.fillStyle = "#16171b"; sg.fillRect(0, 0, cols, rows);
-      if (iw) sg.drawImage(img, 0, 0, Math.min(iw, W / sc), Math.min(ih, (H - barH) / sc), 0, barRows, cols, rows - barRows);   // snittfargen i hver rute
-      const d = sg.getImageData(0, 0, cols, rows).data, pts = new Float32Array(cols * rows * 10);
-      for (let r = 0, q = 0; r < rows; r++) for (let c = 0; c < cols; c++, q += 10) {
-        const i = (r * cols + c) * 4;
-        pts[q] = (c + 0.5) * sx; pts[q + 1] = (r + 0.5) * sy; pts[q + 2] = d[i]; pts[q + 3] = d[i + 1]; pts[q + 4] = d[i + 2];
-        for (let z = 5; z < 10; z++) pts[q + z] = rnd();
+    const per = Math.floor(NS / NCARD), rnd = seeded(17), xy = [0, 0];
+    const S = { dot: [], cards: [] };
+    let total = 0;
+    works.forEach((card, n) => {
+      const P = place[n], W = P.w, H = P.h, M = quadMap(P.q);
+      const cols = Math.max(3, Math.floor(Math.sqrt((per * W) / H))), rows = Math.max(3, Math.floor(per / cols));
+      const [small, sg] = makeCanvas(cols, rows);
+      sg.imageSmoothingEnabled = true; sg.imageSmoothingQuality = "high";
+      cardArt(sg, n, cols, rows);                               // snittfargen i hver rute
+      const d = sg.getImageData(0, 0, cols, rows).data, pts = new Float32Array(cols * rows * 11);
+      const [x0, y0, x1, y1, x2, y2, x3, y3] = P.q, area = Math.abs((x0 * y1 - x1 * y0) + (x1 * y2 - x2 * y1) + (x2 * y3 - x3 * y2) + (x3 * y0 - x0 * y3)) / 2;
+      for (let r = 0, q = 0; r < rows; r++) for (let c = 0; c < cols; c++, q += 11) {
+        const i = (r * cols + c) * 4, v = (r + 0.5) / rows;
+        M((c + 0.5) / cols, v, xy);
+        pts[q] = xy[0]; pts[q + 1] = xy[1]; pts[q + 2] = v; pts[q + 3] = d[i]; pts[q + 4] = d[i + 1]; pts[q + 5] = d[i + 2];
+        for (let z = 6; z < 11; z++) pts[q + z] = rnd();
       }
-      S.cards.push(pts);
+      S.cards.push(pts); S.dot.push(Math.sqrt(area / (cols * rows)) * (runway ? 0.42 : 0.55)); total += cols * rows;
     });
     s.show = S;
-    return NCARD * cols * rows;
+    return total;
   }
   function updateShowcase(s) {
     const S = s.show;
     let i = 0;
     for (let c = 0; c < NCARD; c++) {
-      const P = place[c], cd = S.cards[c], e = Math.max(0, cardE[c]), appear = smooth(clamp01(e / 0.08)), top = P.y - SY;
-      const anchor = P.y - gridTop - gridH / 2 + vh * (D_START - c * D_STEP);   // vinduets topp på skjermen idet det begynner å smuldre
-      for (let q = 0; q < cd.length; q += 10, i++) {
-        const r1 = cd[q + 5], r2 = cd[q + 6], r3 = cd[q + 7], r4 = cd[q + 8], r5 = cd[q + 9];
-        const x0 = P.x + cd[q], y0 = top + cd[q + 1], keep = r4 < 0.36;
+      const cd = S.cards[c], e = Math.max(0, cardE[c]), appear = smooth(clamp01(e / 0.08)), dot = S.dot[c];
+      const sy0 = anchorOf(c) - startOf(c);                     // scrollingen idet siden begynner å smuldre
+      for (let q = 0; q < cd.length; q += 11, i++) {
+        const r1 = cd[q + 6], r2 = cd[q + 7], r3 = cd[q + 8], r4 = cd[q + 9], r5 = cd[q + 10];
+        const x0 = cd[q], y0 = cd[q + 1] - SY, keep = r4 < 0.36;
         // hver partikkel løsner ovenfra og ned, litt tilfeldig, og legger seg fritt på himmelen (uavhengig av scrollingen)
-        const b = e <= 0 ? 0 : smooth(clamp01((e - 0.03 - (cd[q + 1] / siteH) * 0.2 - r1 * 0.28) / 0.49));
-        const xf = keep ? (0.03 + 0.94 * r2) * vw : x0 + (r2 - 0.5) * 160, yf = keep ? (0.06 + 0.86 * r3) * vh : anchor + cd[q + 1] - 120 - r3 * vh * 0.25;
+        const b = e <= 0 ? 0 : smooth(clamp01((e - 0.03 - cd[q + 2] * 0.2 - r1 * 0.28) / 0.49));
+        const xf = keep ? (0.03 + 0.94 * r2) * vw : x0 + (r2 - 0.5) * 160, yf = keep ? (0.06 + 0.86 * r3) * vh : cd[q + 1] - sy0 - 120 - r3 * vh * 0.25;
         let x = lerp(x0, xf, b), y = lerp(y0, yf, b) - (SY - showTop) * 0.03 * (0.2 + r4) * b;
         const sw = Math.sin(Math.PI * b);
         x += sw * (r5 - 0.5) * 60; y -= sw * (20 + r5 * 50);
         if (b > 0 && !REDUCE) { x += Math.sin(T * 0.21 + r1 * 40) * 12 * b; y += Math.cos(T * 0.17 + r2 * 30) * 8 * b; }   // støvet bølger rolig
         const g = smooth(clamp01(b * 2.5)), tint = DUST[r5 < 0.12 ? 1 : r5 < 0.28 ? 2 : r5 < 0.34 ? 3 : r5 < 0.4 ? 4 : 0];   // lyser opp i det det løsner
         s.X[i] = x; s.Y[i] = y;
-        s.S[i] = lerp(S.dot, 1.1 + r3 * 1.3, g);
+        s.S[i] = lerp(dot, 1.1 + r3 * 1.3, g);
         s.A[i] = appear * (keep ? lerp(1, 0.4 + 0.4 * r5, g) * (b > 0.5 && !REDUCE ? 0.82 + 0.18 * Math.sin(T * 1.4 + r1 * 60) : 1) : 1 - smooth(clamp01((b - 0.12) / 0.55)));
-        s.R[i] = lerp(cd[q + 2], tint[0], g); s.G[i] = lerp(cd[q + 3], tint[1], g); s.B[i] = lerp(cd[q + 4], tint[2], g);
+        s.R[i] = lerp(cd[q + 3], tint[0], g); s.G[i] = lerp(cd[q + 4], tint[1], g); s.B[i] = lerp(cd[q + 5], tint[2], g);
         s.C[i] = 255; s.D[i] = 1;
       }
     }
@@ -909,9 +963,10 @@
   function sortShape(s) {
     const key = new Float64Array(s.n);
     if (s.kind === "showcase") {                               // ordnet etter plassen på skjermen
-      const span = Math.max(vw, gridH, 1);
-      let i = 0;
-      s.show.cards.forEach((cd, c) => { for (let q = 0; q < cd.length; q += 10, i++) key[i] = hilbert((place[c].x + cd[q]) / span, (place[c].y - gridTop + cd[q + 1]) / span); });
+      let y0 = Infinity, y1 = -Infinity, i = 0;
+      s.show.cards.forEach((cd) => { for (let q = 1; q < cd.length; q += 11) { y0 = Math.min(y0, cd[q]); y1 = Math.max(y1, cd[q]); } });
+      const span = Math.max(vw, y1 - y0, 1);
+      s.show.cards.forEach((cd) => { for (let q = 0; q < cd.length; q += 11, i++) key[i] = hilbert(cd[q] / span, (cd[q + 1] - y0) / span); });
     } else {
       const T0 = T; T = 0; updateShape(s, 0); T = T0;           // rekkefølgen regnes på figuren i hvile
       const span = Math.max(s.w, s.h, 1);
@@ -968,7 +1023,7 @@
         s.w = vw; s.h = vh;
         s.aIn = gridTop + gridH * 0.5;                          // vinduene er midt på skjermen
         s.aOut = Math.max(s.aIn, showTop + showH - vh * 0.55);  // støvet begynner å samles når anmeldelsene er lest, og er kloden først ute i rommet
-        s.want = `${Math.round(siteW)}x${Math.round(siteH)}x${Math.round(vw)}x${Math.round(vh)}`;
+        s.want = `${place.map((p) => p.q.map(Math.round).join(":")).join()}x${Math.round(vw)}x${Math.round(vh)}`;
       } else if (s.kind === "galaxy") {                         // bakgrunnen står ferdig mens hele seksjonen er på skjermen
         s.aIn = s.top + vh * 0.4; s.aOut = Math.max(s.aIn, s.bottom - vh * 0.35); s.range = true;
         s.want = `${Math.round(vw)}x${Math.round(vh)}`;
@@ -980,7 +1035,7 @@
         s.aIn = s.aOut = Math.min(s.slot ? s.oy + s.h / 2 : (s.top + s.bottom) / 2, docH - vh * 0.5 - 1);
         s.want = `${Math.round(s.w)}x${Math.round(s.h)}`;
       }
-      const buildable = s.kind === "showcase" ? siteW > 0 : s.slot && s.kind !== "none" && s.w > 0 && s.h > 0;
+      const buildable = s.kind === "showcase" ? measured : s.slot && s.kind !== "none" && s.w > 0 && s.h > 0;
       if (buildable && s.want !== s.key && !queue.includes(s)) queue.push(s);
     }
     const c = SY + vh * 0.5;
@@ -1299,6 +1354,9 @@
   function relayout() { clearTimeout(rt); rt = setTimeout(layout, 150); }
   window.addEventListener("resize", () => { if (SMALL && window.innerWidth === lastW) return; lastW = window.innerWidth; relayout(); });
   if ("ResizeObserver" in window) new ResizeObserver(relayout).observe(document.body);
+  const shelfEl = show && show.querySelector(".shelf");
+  if (shelfEl) shelfEl.addEventListener("scroll", relayout, { passive: true });   // hylla sveipes sidelengs: hjørnene måles på nytt
+  window.nsRelayout = relayout;                                 // site.js plasserer sidene i hylla etter at vi har målt
   window.addEventListener("load", relayout);
   if (FINE) {
     window.addEventListener("pointermove", (e) => { mouseX = e.clientX; mouseY = e.clientY; }, { passive: true });

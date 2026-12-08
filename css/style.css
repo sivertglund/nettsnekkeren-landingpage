@@ -144,28 +144,20 @@ section[data-bg] { color: var(--fg); position: relative; }
 .hero__row .lead { max-width: 46ch; }
 .hero > .wrap { will-change: opacity, transform; }
 
-/* ---------- prosjektene: alle fire samtidig over skyene, før de løses opp i stjernestøv ---------- */
+/* ---------- prosjektene: nettsidene på skrå over skyene, før de løses opp i stjernestøv ---------- */
 .work { padding: clamp(110px, 16vh, 170px) 0 clamp(110px, 18vh, 190px); }
-.work__grid {
-  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-areas: "copy list" ". rev"; column-gap: clamp(32px, 5vw, 88px);
-  align-items: center;
-}
+.work__grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "list" "rev"; }
 .work__copy { grid-area: copy; }
 .work__list { grid-area: list; }
 .work__h { font-size: clamp(2.2rem, 3.6vw, 3.5rem); }
-.work__copy .lead { max-width: 30ch; }
-.work__list {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 3.2vh, 36px) clamp(16px, 2vw, 28px); perspective: 1400px;
-  width: min(100%, calc((100vh - 200px) * 1.32)); justify-self: end;   /* rutenettet får alltid plass i høyden */
-}
-.work__item { transform-origin: 50% 100%; will-change: transform, opacity; }
-.work__link { display: block; }
+.work__copy .lead { max-width: 44ch; }
+.work__copy { max-width: 46rem; }
+
+/* nettleservinduet rundt skjermbildene på prosjektsidene */
 .site {
   position: relative; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; background: #16171b;
   box-shadow: 0 34px 60px -30px rgba(4, 16, 60, 0.7), 0 10px 24px -16px rgba(4, 16, 60, 0.5);
-  transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease);
 }
-.work__link:hover .site, .work__link:focus-visible .site { transform: translateY(-6px); box-shadow: 0 46px 70px -30px rgba(4, 16, 60, 0.8), 0 12px 26px -16px rgba(4, 16, 60, 0.5); }
 .site__bar { position: relative; display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 11px; flex: none; }
 .site__bar i { width: 7px; height: 7px; border-radius: 50%; background: #3a3c44; }
 .site__url {
@@ -173,20 +165,82 @@ section[data-bg] { color: var(--fg); position: relative; }
   font-family: var(--body); font-weight: 500; font-size: 10px; line-height: 1; color: rgba(255, 255, 255, 0.5); white-space: nowrap;
 }
 .site img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; }
-.work__meta { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding-top: 12px; }
-.work__name { font-family: var(--display); font-weight: 600; text-transform: uppercase; font-size: clamp(0.98rem, 1.25vw, 1.18rem); line-height: 1.15; letter-spacing: 0.01em; }
-.work__go { display: inline-block; color: var(--accent); opacity: 0; transform: translate(-4px, 2px); transition: opacity 0.4s, transform 0.4s var(--ease); }
-.work__link:hover .work__go, .work__link:focus-visible .work__go { opacity: 1; transform: none; }
-.work__type { font-family: var(--mono); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--fg-2); white-space: nowrap; }
-.work__link:focus-visible { outline: none; }
+
+/* nettsidene står side om side på skrå, som i en hylle. Pekeren løfter en side opp i feltet ved overskriften.
+   Alle står i ett 3D-rom, og stjernestøvet måler hjørnene (.tile__pt) så det starter nøyaktig der sidene står. */
+.shelf {
+  --w: clamp(280px, 27vw, 400px);                         /* bredden på hver side */
+  position: relative; height: calc(var(--w) * 0.66 + 150px); margin-top: clamp(16px, 3vh, 40px);
+  perspective: 1900px; perspective-origin: 50% 30%;
+}
+.shelf::after {                                           /* skyggen under hylla */
+  content: ""; position: absolute; left: 6%; right: 6%; bottom: 46px; height: 36px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(4, 16, 60, 0.36), rgba(4, 16, 60, 0)); opacity: var(--desk, 1);
+}
+.shelf::before {                                          /* hvordan hylla brukes */
+  content: attr(data-hint); position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; pointer-events: none;
+  font-family: var(--mono); font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-2); opacity: var(--desk, 1);
+}
+@media (hover: none) { .shelf::before { content: attr(data-hint-touch); } }
+.shelf__row { position: absolute; left: 50%; bottom: 72px; width: 0; height: 0; margin: 0; padding: 0; list-style: none; transform-style: preserve-3d; z-index: 1; }
+.shelf__item, .shelf__link { position: absolute; left: 0; bottom: 0; display: block; transform-style: preserve-3d; }
+.shelf__link { outline: none; }
+.shelf__win {
+  position: absolute; left: 0; bottom: 0; width: var(--w); display: flex; flex-direction: column; overflow: hidden; border-radius: 8px; background: #16171b;
+  opacity: var(--fade, 1); pointer-events: none;
+  transform: translate3d(calc(var(--x, 0px) - var(--w) / 2), 0, 0) rotateY(var(--ry, 50deg));
+  transition: transform 0.65s var(--ease), filter 0.5s var(--ease);
+  box-shadow: 0 30px 50px -28px rgba(4, 16, 60, 0.7);
+  -webkit-box-reflect: below 3px linear-gradient(transparent 74%, rgba(255, 255, 255, 0.14));
+}
+.shelf__win::after {                                      /* lyset som faller på skjermen */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; transition: opacity 0.8s var(--ease);
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 32%, rgba(0, 0, 0, 0) 64%, rgba(4, 16, 60, 0.3));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.shelf__win img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.shelf.has-open .shelf__win { transform: translate3d(calc(var(--ax, var(--x, 0px)) - var(--w) / 2), 0, 0) rotateY(var(--ry, 50deg)); }   /* de andre står stille */
+.shelf.has-open .shelf__item.is-open .shelf__win {        /* dras fram og vender seg mot deg der den står */
+  transform: translate3d(calc(var(--ax, var(--x, 0px)) - var(--w) / 2), -18px, var(--lift, 180px)) rotateY(0deg);
+  pointer-events: auto; cursor: pointer; box-shadow: 0 46px 70px -34px rgba(4, 16, 60, 0.8);
+}
+.shelf.has-open::before { visibility: hidden; }
+.shelf__item.is-open .shelf__win::after { opacity: 0.35; }
+.shelf.has-open .shelf__item:not(.is-open) .shelf__win { filter: brightness(0.74) saturate(0.85); }   /* blikket går til siden du peker på */
+.shelf__link:focus-visible .shelf__win { outline: 2px solid #fff; outline-offset: 3px; }
+.shelf__zone { position: absolute; z-index: 3; cursor: pointer; }   /* står stille, så siden ikke hopper fram og tilbake under pekeren */
+.shelf__label {
+  position: absolute; z-index: 4; left: 0; top: 0; padding: 9px 14px 10px; border-radius: 10px; background: #fff; color: var(--ink);
+  box-shadow: 0 18px 34px -16px rgba(4, 14, 58, 0.7); pointer-events: none;
+  opacity: 0; transform: translateY(6px); transition: opacity 0.35s var(--ease), transform 0.5s var(--ease);
+}
+.shelf__label.on { opacity: 1; transform: none; }
+.shelf__label b, .shelf__label small { white-space: nowrap; }
+.shelf__label b { display: block; font-family: var(--display); font-weight: 600; text-transform: uppercase; font-size: 1.05rem; line-height: 1.1; letter-spacing: 0.01em; }
+.shelf__label em { display: block; margin-top: 6px; font-style: normal; font-size: 0.8rem; font-weight: 600; color: var(--blueprint); }
+.shelf__label em:empty { display: none; }
+.shelf__label small { display: block; margin-top: 3px; font-family: var(--mono); font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(20, 21, 25, 0.62); }
+.shelf.is-measuring .shelf__win { transition: none !important; transform: translate3d(calc(var(--x, 0px) - var(--w) / 2), 0, 0) rotateY(var(--ry, 50deg)) !important; }
+.tile__bar { position: relative; display: flex; align-items: center; gap: calc(var(--w) * 0.013); flex: none; height: calc(var(--w) * 0.055); padding: 0 calc(var(--w) * 0.028); }
+.tile__bar i { width: calc(var(--w) * 0.017); height: calc(var(--w) * 0.017); border-radius: 50%; background: #3a3c44; }
+.tile__bar span {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  font-family: var(--body); font-weight: 500; font-size: calc(var(--w) * 0.025); line-height: 1; color: rgba(255, 255, 255, 0.5); white-space: nowrap;
+}
+.tile__pt { position: absolute; width: 0; height: 0; }   /* hjørnene, så stjernestøvet vet hvor siden står */
+.tile__pt:nth-of-type(1) { left: 0; top: 0; }
+.tile__pt:nth-of-type(2) { right: 0; top: 0; }
+.tile__pt:nth-of-type(3) { right: 0; bottom: 0; }
+.tile__pt:nth-of-type(4) { left: 0; bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .shelf__win, .shelf__label { transition-duration: 0.01s !important; } }
 
 /* anmeldelsene fra Google kommer frem der nettsidene var, når de er blitt stjernestøv */
-.work__reviews {                                         /* scroller opp og overtar plassen der nettsidene var */
-  grid-area: rev; justify-self: end; width: min(100%, calc((100vh - 200px) * 1.32));
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px clamp(16px, 2vw, 28px); align-items: start;
-  margin-top: clamp(90px, 16vh, 170px);
-}
-.work__reviews .gr__head { grid-column: 1 / -1; }
+.work__reviews { grid-area: rev; position: relative; margin-top: clamp(90px, 16vh, 170px); }   /* scroller opp der nettsidene var */
+.gr-quote { margin: clamp(22px, 3vh, 34px) 0 clamp(30px, 5vh, 56px); }
+.gr-quote blockquote p { font-family: var(--display); font-weight: 600; text-transform: uppercase; font-size: clamp(2.2rem, 5.2vw, 5rem); line-height: 0.98; letter-spacing: 0.005em; max-width: 17ch; color: var(--fg); }
+.gr-quote figcaption { margin-top: 16px; font-family: var(--mono); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-2); }
+.gr-list { columns: 3 300px; column-gap: clamp(16px, 2vw, 24px); }
+.gr-list .gr { break-inside: avoid; margin-bottom: clamp(16px, 2vw, 24px); }
 .gr__head {
   display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; justify-self: start; margin-bottom: 6px;
   color: var(--fg); font-size: 0.95rem; font-weight: 600;
@@ -205,8 +259,11 @@ section[data-bg] { color: var(--fg); position: relative; }
 .gr__who { display: flex; flex-direction: column; line-height: 1.25; margin-right: auto; }
 .gr__who b { font-weight: 600; font-size: 0.95rem; }
 .gr__who small { color: #5f6368; font-size: 0.8rem; }
-.gr blockquote p { margin-top: 10px; font-size: 0.98rem; line-height: 1.5; color: #202124; }
-.work__link:focus-visible .site { outline: 2px solid #fff; outline-offset: 4px; }
+.gr blockquote p { margin-top: 10px; font-size: 0.96rem; line-height: 1.5; color: #202124; }
+.gr blockquote p + p { margin-top: 8px; }
+.gr__trbtn { display: block; margin-top: 8px; padding: 0; border: 0; background: none; color: #1a0dab; font: inherit; font-size: 0.82rem; cursor: pointer; }
+.gr__trbtn:hover { text-decoration: underline; }
+.gr__for { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eceff1; font-family: var(--mono); font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.05em; color: #5f6368; }
 
 /* ---------- scener med prikkfigurer ---------- */
 .scene { min-height: 125vh; display: flex; align-items: center; padding: 16vh 0; }
@@ -253,7 +310,8 @@ section[data-bg] { color: var(--fg); position: relative; }
 .utkast__sms:hover { color: var(--fg); }
 
 /* prosjekter */
-.cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 3vw, 40px) clamp(16px, 2.4vw, 32px); }
+.cases { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(22px, 3vw, 40px) clamp(16px, 2.4vw, 32px); }
+.cases > .case { grid-column: span 2; }
 .case { display: block; }
 .case__shot { aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--night); }
 .case__shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 0.8s var(--ease); }
@@ -304,6 +362,7 @@ section[data-bg] { color: var(--fg); position: relative; }
 /* ---------- undersider: toppseksjon og brødtekst ---------- */
 .sub-hero { min-height: 92vh; min-height: 92svh; display: flex; align-items: center; padding: clamp(120px, 16vh, 170px) 0 clamp(60px, 10vh, 110px); }
 .sub-hero__title { font-family: var(--display); font-weight: 700; text-transform: uppercase; line-height: 0.95; font-size: clamp(2.8rem, 6.2vw, 5.8rem); text-wrap: balance; }
+.sub-hero__title--long { font-size: clamp(2.2rem, 4.6vw, 4.4rem); }   /* lange navn, som Toten Naprapatklinikk */
 .sub-hero .lead { max-width: 44ch; color: var(--fg-body); }
 .sub-hero .btns { margin-top: 8px; }
 .sub-hero--case .scene__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
@@ -358,16 +417,20 @@ section[data-bg] { color: var(--fg); position: relative; }
 /* ---------- mobil ---------- */
 @media (max-width: 900px) {
   .work__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "list" "rev"; row-gap: 26px; }
-  .work__reviews { grid-template-columns: minmax(0, 1fr); width: 100%; margin-top: 26vh; }
+  .work__reviews { margin-top: 22vh; }
+  .gr-list { columns: 1; }
   .gr { padding: 14px 15px 15px; }
   .gr blockquote p { font-size: 0.92rem; }
   .work__h { font-size: clamp(2rem, 8.6vw, 3.4rem); }
   .work__copy.stack > * + * { margin-top: 12px; }
   .work__copy .lead { font-size: 0.98rem; max-width: 44ch; }
-  .work__list { gap: 18px 14px; width: 100%; }
-  .work__meta { flex-direction: column; padding-top: 8px; }
-  .work__name { font-size: 0.86rem; }
-  .work__type { font-size: 0.54rem; }
+  /* mobil: hylla sveipes sidelengs, og en side løftes opp over hylla når du trykker på den */
+  .shelf { --w: min(250px, 64vw); height: calc(var(--w) * 0.66 + 150px); margin: 20px calc(var(--pad) * -1) 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; perspective-origin: 50% 45%; }
+  .shelf::-webkit-scrollbar { display: none; }
+  .shelf::after { display: none; }
+  .shelf::before { left: var(--pad); right: auto; text-align: left; }
+  .shelf__row { left: 0; bottom: 62px; }
+  .shelf__spacer { height: 1px; }
   .scene__grid, .contact__row { grid-template-columns: minmax(0, 1fr); }
   .scene__grid .figure { order: -1; max-width: 560px; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
@@ -386,6 +449,7 @@ section[data-bg] { color: var(--fg); position: relative; }
   .sub-hero { min-height: auto; }
   .facts { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
   .cases { grid-template-columns: minmax(0, 1fr); }
+  .cases > .case { grid-column: auto; }
   .utkast__dots { height: 34vw; font-size: 12vw; }
   .btns .btn { flex: 1 1 auto; justify-content: center; }
   .btns--stack .btn { justify-content: space-between; }

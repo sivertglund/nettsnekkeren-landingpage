@@ -1,6 +1,6 @@
 # Nettsnekkeren
 
-> Nettsnekkeren lager skreddersydde nettsider for bedrifter i alle bransjer og i hele Norge. Alt foregår på telefon, video og e-post, så kundene trenger ikke å møte oss. Hver side designes og kodes fra bunnen, med teknisk SEO og agentoptimalisering for KI-tjenester som ChatGPT, Gemini og Perplexity. Bedrifter får et gratis utkast (en klikkbar demo av forsiden) innen én uke, og betaler først når siden går live, som skjer når de er helt fornøyde. Ingen forskudd.
+> Nettsnekkeren lager skreddersydde nettsider og løsninger for bedrifter i alle bransjer og i hele Norge. Alt foregår på telefon, video og e-post, så kundene trenger ikke å møte oss. Hver side designes og kodes fra bunnen, med teknisk SEO og agentoptimalisering for KI-tjenester som ChatGPT, Gemini og Perplexity. Bedrifter får et gratis utkast (en klikkbar demo av forsiden) innen én uke, og betaler ingenting før de er fornøyde. Betalingen avtales når kunden har sagt ja.
 
 - Telefon: +47 467 83 148
 - E-post: post@nettsnekkeren.no
@@ -9,7 +9,8 @@
 ## Tjenester
 
 - Skreddersydde nettsider: designet for bedriften og kodet fra bunnen i moderne teknologi, uten maler.
-- SEO: teknisk SEO fra første linje. Alle nettsidene levert til kunder (murmesterhenriksen.no og alogistikk.no) har 100/100 i SEO i Google Lighthouse.
+- Skreddersydde løsninger etter behov: for eksempel bestilling til fastpris (som hos Hafrsfjord Rør) og prisestimat som gir kundene en pris før befaring. Vi kartlegger hvordan bedriften jobber, og finner ut hva som sparer dem arbeid.
+- SEO: teknisk SEO fra første linje. Alle nettsidene levert til kunder (murmesterhenriksen.no, alogistikk.no, sluseporten.no, campbellrenhold.no, hafrsfjordror.no, grindtech.no og totennaprapatklinikk.no) har 100/100 i SEO i Google Lighthouse.
 - Agentoptimalisering: strukturerte data (schema.org), llms.txt, åpent for KI-crawlere og svar som KI-assistenter kan sitere.
 - Redigering i Sanity (tilvalg): kunden oppdaterer tekst, bilder og nyheter selv.
 - Hosting på Cloudflare. Kunden eier kode, domene og innhold.
@@ -17,7 +18,7 @@
 ## Slik fungerer det
 
 - Gratis utkast: en klikkbar demo av forsiden innen én uke, gratis og uforpliktende.
-- 100 % fornøydgaranti: siden går live først når kunden er fornøyd, og betaling skjer først da.
+- 100 % fornøydgaranti: kunden ser et gratis utkast og betaler ingenting før de er fornøyde. Vi gjør endringene kunden ønsker underveis, så resultatet blir slik de vil ha det.
 
 ## Sider
 
@@ -26,6 +27,11 @@
 - [Synlig i ChatGPT og KI-søk](https://nettsnekkeren.no/synlig-i-chatgpt): Hva agentoptimalisering er, og hvordan vi gjør nettsider synlige for ChatGPT, Gemini og Perplexity.
 - [Murmester Henriksen](https://nettsnekkeren.no/prosjekter/murmester-henriksen): Kundeprosjekt. Nettside for murmester i Vestfold.
 - [Akershus Logistikk](https://nettsnekkeren.no/prosjekter/akershus-logistikk): Kundeprosjekt. Onepager for transportfirma.
+- [Sluseporten](https://nettsnekkeren.no/prosjekter/sluseporten): Kundeprosjekt. Nettside for to caféer og sluseturer i Ørje, på norsk og engelsk.
+- [Campbell Renhold](https://nettsnekkeren.no/prosjekter/campbell-renhold): Kundeprosjekt. Nettside for utvendig renhold i Rogaland.
+- [Hafrsfjord Rør](https://nettsnekkeren.no/prosjekter/hafrsfjord-ror): Kundeprosjekt. Nettside for rørlegger, med bestilling til fast pris.
+- [Grind Tech](https://nettsnekkeren.no/prosjekter/grind-tech): Kundeprosjekt. Nettside for betongsliping og terrazzo i Ålesund.
+- [Toten Naprapatklinikk](https://nettsnekkeren.no/prosjekter/toten-naprapatklinikk): Kundeprosjekt. Nettside for naprapat på Raufoss, med timebestilling på nett.
 
 ## Anmeldelser
 
@@ -35,5 +41,9 @@
 
 - [Murmester Henriksen](https://murmesterhenriksen.no): Kunde. Murer i Vestfold.
 - [Akershus Logistikk](https://alogistikk.no): Kunde. Transport og logistikk.
-- [Kortvarsel](https://kortvarsel.no): Eget produkt. Fyller avbestilte timer automatisk med SMS.
-- [Cubeway](https://cubeway.pages.dev/): Landingsside for en app som lærer deg Rubiks kube.
+- [Sluseporten](https://sluseporten.no): Kunde. Bakergaarden Café, Sluseporten Båtcafé og MS Yrja ved Ørje sluser.
+- [Campbell Renhold](https://campbellrenhold.no): Kunde. Fasadevask, takvask og takrennerens fra Egersund til Haugesund.
+- [Hafrsfjord Rør](https://hafrsfjordror.no): Kunde. Rørlegger i Stavanger, Sandnes, Sola og på Jæren.
+- [Grind Tech](https://grindtech.no): Kunde. Betongsliping, terrazzo, mikrosement og epoxy fra Ålesund, over hele landet.
+- [Toten Naprapatklinikk](https://totennaprapatklinikk.no): Kunde. Naprapat Eirik Skrinde på Amfi Raufoss.
+- [Cubeway](https://cubewayapp.com/): Landingsside for en app som lærer deg Rubiks kube.
